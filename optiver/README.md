@@ -38,7 +38,7 @@ Pick based on who should be able to open it:
 
 1. **Just you, no hosting:** keep the repo private, clone it, open `index.html`. This is the only fully private option on a free GitHub account.
 2. **GitHub Pages (Pro / Team plan):** Pages works from private repos on paid plans, but the published site URL is still public to anyone who has it. Truly access-controlled Pages needs an organization on GitHub Enterprise Cloud.
-   - Settings → Pages → Build and deployment → Source: **GitHub Actions**. The included workflow `.github/workflows/pages.yml` deploys on every push to `main`.
+   - Settings → Pages → Build and deployment → Source: **GitHub Actions**. The workflow at the repo root (`.github/workflows/pages.yml`) deploys on every push to `main`.
    - On Enterprise Cloud, also set Settings → Pages → Visibility to **Private**.
 3. **Password-protected hosting with a private repo:** connect the repo to Cloudflare Pages (put Cloudflare Access in front of it) or Netlify / Vercel (password protection on their paid tiers). Build command: none. Output directory: `/`.
 
