@@ -18,7 +18,7 @@ A browser-based practice tool for the six stages of the Optiver online assessmen
 | 5. Orderbooks | Tap prices to build a zero-inventory, positive-cash arbitrage | 1 point per valid arbitrage |
 | 6. Zap-N | 9 games × 3 levels, plus a 4-game battery | Per-game metrics |
 
-Every result screen has a question-by-question review with the correct answer and a worked explanation. Best scores are saved in the browser's `localStorage` only; nothing is sent anywhere.
+Every result screen has a question-by-question review: the correct answer, what mistake your pick corresponds to, numbered working, a faster in-test method and the trap to avoid. Each stage adds its own picture of the answer: operation chains for NumberLogic, ranked probability bars for Likelihood-list, a number line and width-vs-score table for Intervals, and a trade ticket with net positions for Orderbooks. Zap-N games end with what the game measures, a reading of your numbers and a round-by-round log. Best scores are saved in the browser's `localStorage` only; nothing is sent anywhere.
 
 Not affiliated with Optiver or TraderMath. The TraderMath sample questions are reproduced for personal practice; keep the repo private if you host it.
 
@@ -58,6 +58,7 @@ js/app.js               hash router and boot (loaded last)
 tools/build_single_file.py   bundle into dist/optiver-oa-prep.html
 tools/test_generators.py     stress-test every generator's answer keys
 tools/test_ui.py             click through every stage, set and game
+tools/test_reviews.py        render every post-game review with right, wrong and skipped answers
 ```
 
 Scripts are plain classic `<script>` files that share globals, so the load order in `index.html` matters: `core.js` first, `app.js` last.
@@ -70,6 +71,7 @@ Each stage registers itself with `TESTS.push({...})`. Inside a stage file:
 - `SAMPLE` holds the fixed TraderMath set.
 - `make(variantKey)` chooses which generators fill each set; `variants` sets counts, timing (`perQ` or `total`) and the briefing text.
 - `view`, `grade` and `review` render a question, score a response and show the worked answer.
+- Explanations are objects `{steps:[...], fast, trap}` rendered by `explain()` in `core.js`. In Beat The Odds, distractors are passed as `[value, reason]` pairs so the review can say which mistake each wrong option comes from.
 
 Use `rnd()`, `ri(a,b)`, `pick()` and `shuffle()` from `core.js` rather than `Math.random()` so seeded sets (like the sample Intervals grid) stay reproducible.
 
@@ -80,6 +82,7 @@ pip install playwright
 python -m playwright install chromium
 python3 tools/test_generators.py   # thousands of generated questions, checks every answer key
 python3 tools/test_ui.py           # full click-through; screenshots in tools/screens/
+python3 tools/test_reviews.py      # every review screen with right / wrong / skipped answers, plus each Zap-N breakdown
 ```
 
 Both exit non-zero on failure. Set `CHROME_PATH=/path/to/chrome` to use an installed Chrome.

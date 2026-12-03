@@ -130,10 +130,11 @@ function results(S){
   <div class="sub"><div>${right}</div><span>correct</span></div><div class="sub"><div>${wrong}</div><span>wrong</span></div><div class="sub"><div>${skip}</div><span>skipped or unanswered</span></div><div class="sub"><div>${avg.toFixed(1)} s</div><span>average per answered item</span></div></div>
   <p class="note">${t.scoringNote||''}${isBest&&prev?' New best for this set.':''}</p>
   <div class="acts"><button class="btn pri" id="again">${vk==='sample'?'Retake sample':'New set, same level'}</button><button class="btn" id="back">Back to stages</button></div></div>
-  <h2 style="margin-top:28px">Question by question</h2>
+  <div class="acts" style="margin-top:28px"><h2>Question by question</h2><span class="sp"></span><button class="btn ghost" id="openall">Open all answers</button></div>
   <div class="rv">${items.map((it,i)=>{const x=g[i];const tag=x.ok===true?'<span class="tag ok">Correct</span>':x.ok===false?'<span class="tag bad">Wrong</span>':'<span class="tag skip">Skipped</span>';
-   return `<details${x.ok===false?' open':''}><summary>${tag}<span class="qs">${i+1}. ${t.summary(it)}</span><span class="note pt">${x.label||''}</span></summary><div class="body">${t.review(it,S.resp[i]??null)}</div></details>`}).join('')}</div></div>`;
+   return `<details${x.ok!==true?' open':''}><summary>${tag}<span class="qs">${i+1}. ${t.summary(it)}</span><span class="note pt">${x.label||''}</span></summary><div class="body">${t.review(it,S.resp[i]??null)}</div></details>`}).join('')}</div></div>`;
   $('#again').onclick=()=>run(t,vk);$('#back').onclick=home;
+  $('#openall').onclick=e=>{const ds=$$('.rv details');const open=ds.some(d=>!d.open);ds.forEach(d=>d.open=open);e.target.textContent=open?'Close all answers':'Open all answers'};
   window.scrollTo(0,0);
 }
 
@@ -147,7 +148,22 @@ function mcqView(item,ctx,extraHTML=''){
   ctx.key(e=>{const n=+e.key;if(n>=1&&n<=item.opts.length){e.preventDefault();ctx.submit(n-1)}else if(e.key==='s'||e.key==='S'){ctx.skip()}});
 }
 function mcqGrade(item,r,neg=1){if(r===null||r===undefined)return{pts:0,max:1,ok:null,label:'0'};const ok=r===item.ans;return{pts:ok?1:-neg,max:1,ok,label:ok?'+1':(neg?'−'+neg:'0')}}
+/* ---------- shared review rendering ---------- */
+/* e: string, or {idea, steps:[...], fast, trap} */
+function explain(e){
+  if(!e)return'';
+  if(typeof e==='string')return `<div class="ex"><p>${e}</p></div>`;
+  return `<div class="ex">${e.idea?`<p class="ex-idea">${e.idea}</p>`:''}${e.steps?`<h4>Working</h4><ol class="ex-steps">${e.steps.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}${e.extra||''}${e.fast||e.trap?`<div class="ex-two">${e.fast?`<div><h4>Faster in the test</h4><p>${e.fast}</p></div>`:''}${e.trap?`<div><h4>Watch out for</h4><p>${e.trap}</p></div>`:''}</div>`:''}</div>`;
+}
+const vbox=(k,h)=>`<div class="vb ${k}">${h}</div>`;
 function mcqReview(item,r,extra=''){
-  return `<div class="qtext" style="font-size:16px">${item.q}</div>${extra}<dl class="kv"><dt>Your answer</dt><dd>${r===null||r===undefined?'Skipped':item.opts[r]}</dd><dt>Correct</dt><dd>${item.opts[item.ans]}</dd></dl><div class="expl">${item.expl}</div>`;
+  const skipped=r===null||r===undefined;
+  const chips=`<div class="ochips">${item.opts.map((o,k)=>`<span class="${k===item.ans?'c':k===r?'y':''}">${o}${k===item.ans?' <small>correct</small>':k===r?' <small>yours</small>':''}</span>`).join('')}</div>`;
+  let v;
+  if(skipped)v=vbox('skip','<b>Skipped.</b> No points either way.');
+  else if(r===item.ans)v=vbox('ok','<b>Correct.</b>');
+  else v=vbox('bad',`<b>You picked ${item.opts[r]}.</b> ${item.why&&item.why[r]?`That is ${item.why[r]}.`:'That value isn’t the result of a standard slip; it’s a filler option. Compare it with the working below.'}`);
+  const exact=item.v!==undefined&&item.note&&/closest/i.test(item.note)&&Math.abs(+item.v-parseFloat(item.opts[item.ans]))>5e-4?`<p class="note">Exact value ${(+item.v).toFixed(4)}, so the nearest option is ${item.opts[item.ans]}.</p>`:'';
+  return `<div class="qtext" style="font-size:16px">${item.q}</div>${item.note?`<div class="qnote">${item.note}</div>`:''}${extra}${chips}${v}${exact}${explain(item.expl)}`;
 }
 const strip=h=>String(h).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();

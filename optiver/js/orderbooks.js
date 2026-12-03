@@ -32,9 +32,9 @@ function build(kind){
   return{cards:cs,recipe:rec.map(([i,s,q])=>[map[i],s,q]),profit:pr,kind};
  }
 }
-const WHY={direct:'Two cards for the same product cross: buy the cheaper offer, sell into the higher bid.',bundle:'A bundle is mispriced against its parts: trade the bundle one way and the singles the other.',mixed:'A mixed bundle is mispriced against its components.',ratio:'Two bundles of the same product in different sizes: trade them in the ratio that nets to zero.',synth:'Synthesise one bundle from another plus a single.',chain:'Chain three two-product bundles: XY + YZ − XZ = 2Y.'};
-function recipeHTML(it){return it.recipe.map(([i,s,q])=>`${s==='b'?'Buy':'Sell'} ${q} × ${nameTxt(it.cards[i].comp)} at ${s==='b'?it.cards[i].buy:it.cards[i].sell}`).join('; ')+` → +${it.profit}`}
+const TRAP={direct:'Compare one card’s bid (left) with the other card’s offer (right). Bid against bid, or offer against offer, tells you nothing.',bundle:'Price everything at the side you can actually trade: you buy at the right-hand price and sell at the left-hand one, never at a midpoint.',mixed:'Price everything at the side you can actually trade: you buy at the right-hand price and sell at the left-hand one, never at a midpoint.',ratio:'One-for-one doesn’t net out when bundle sizes differ. Trade in the ratio that matches the unit counts (the lowest common multiple).',synth:'The arbitrage needs a combination: one bundle plus a single makes the other bundle.',chain:'No single card is mispriced against another; you need three bundles together to cancel the goods.',sample:'Price everything at the side you can actually trade: buy at the right-hand price, sell at the left-hand one.'};
 const nameTxt=c=>Object.entries(c).map(([k,q])=>(q>1?q+'× ':'')+k).join(' + ');
+const bnm=c=>Object.keys(c).length>1||Object.values(c)[0]>1?`[${nameTxt(c)}]`:nameTxt(c);
 const nameHTML=c=>Object.entries(c).map(([k,q])=>`<span>${q>1?q+'× ':''}<span class="pb" style="background:${col(k)}">${k[0]}</span>${k}</span>`).join('<span class="pl">+</span>');
 const S=(cards,recipe,profit)=>({cards:cards.map(([comp,sell,buy])=>({comp,sell,buy})),recipe,profit,kind:'sample'});
 const SAMPLE=[
@@ -77,8 +77,19 @@ TESTS.push({id:'ob',stage:5,name:'Orderbooks',skill:'Arbitrage spotting',unit:'P
   draw();
  },
  grade(it,r){if(!r)return{pts:0,max:1,ok:null,label:'0'};return{pts:1,max:1,ok:true,label:'+'+r.cash}},
- review(it,r){const yours=r?it.cards.map((c,i)=>[c,r.pos[i]]).filter(([c,p])=>p.s||p.b).map(([c,p])=>[p.b?`Buy ${p.b} × ${nameTxt(c.comp)}`:'',p.s?`Sell ${p.s} × ${nameTxt(c.comp)}`:''].filter(Boolean).join(', ')).join('; ')+` → +${r.cash}`:'Skipped';
-  return `<div class="obgrid" style="margin-top:0">${it.cards.map(c=>`<div class="obc"><div class="nm" style="min-height:0">${nameHTML(c.comp)}</div><div class="note">Sell ${c.sell} · Buy ${c.buy}</div></div>`).join('')}</div><dl class="kv"><dt>Your trades</dt><dd>${yours}</dd><dt>One solution</dt><dd>${recipeHTML(it)}</dd></dl><div class="expl">${WHY[it.kind]||'Compare each bundle with the sum of its parts at the prices you can actually trade: buy at the offer, sell at the bid.'}</div>`},
+ review(it,r){
+  const legsOf=pos=>{const L=[];it.cards.forEach((c,i)=>{if(pos[i].b)L.push([i,'b',pos[i].b]);if(pos[i].s)L.push([i,'s',pos[i].s])});return L};
+  const ticket=legs=>{const net={};let cash=0;
+   const rows=legs.map(([i,sd,q])=>{const c=it.cards[i],px=sd==='b'?c.buy:c.sell,cf=(sd==='s'?1:-1)*px*q;cash+=cf;Object.entries(c.comp).forEach(([k,n])=>net[k]=(net[k]||0)+(sd==='b'?1:-1)*n*q);
+    return `<tr><td>${sd==='b'?'Buy':'Sell'}</td><td style="text-align:left">${q} × ${bnm(c.comp)}</td><td>${px}</td><td>${cf>0?'+':'−'}${Math.abs(cf)}</td><td style="text-align:left">${Object.entries(c.comp).map(([k,n])=>`${k} ${sd==='b'?'+':'−'}${n*q}`).join(', ')}</td></tr>`}).join('');
+   return `<div style="overflow-x:auto"><table class="wk"><thead><tr><th>Side</th><th style="text-align:left">What</th><th>Price</th><th>Cash</th><th style="text-align:left">Goods</th></tr></thead><tbody>${rows}<tr class="hi"><td><b>Net</b></td><td></td><td></td><td><b>${cash>0?'+':''}${cash}</b></td><td style="text-align:left">${Object.entries(net).map(([k,v])=>`${k} ${v} ${v===0?'✓':'✗'}`).join(', ')}</td></tr></tbody></table></div>`};
+  const buys=it.recipe.filter(x=>x[1]==='b'),sells=it.recipe.filter(x=>x[1]==='s');
+  const nm=l=>l.map(([i,,q])=>`${q} × ${bnm(it.cards[i].comp)}`).join(' + ');
+  const cost=buys.reduce((a,[i,,q])=>a+it.cards[i].buy*q,0),proc=sells.reduce((a,[i,,q])=>a+it.cards[i].sell*q,0);
+  const v=!r?vbox('skip','<b>Skipped.</b> Scores 0. Every board has at least one arbitrage; here is one.'):vbox('ok',`<b>Solved for +${r.cash}.</b> Any valid arbitrage scores the same point, however small the profit.`);
+  return `<div class="obgrid" style="margin-top:0">${it.cards.map(c=>`<div class="obc"><div class="nm" style="min-height:0">${nameHTML(c.comp)}</div><div class="note">Sell ${c.sell} · Buy ${c.buy}</div></div>`).join('')}</div>${v}
+   ${r?`<h4 style="margin:12px 0 0">Your trades</h4>${ticket(legsOf(r.pos))}`:''}<h4 style="margin:12px 0 0">${r?'The intended arbitrage':'One arbitrage'}</h4>${ticket(it.recipe)}
+   ${explain({steps:[`Spot it: ${nm(buys)} hold exactly the same goods as ${nm(sells)}, so buying one side and selling the other leaves you flat.`,`Buy side, at the offers (right-hand prices): ${buys.map(([i,,q])=>`${q} × ${it.cards[i].buy}`).join(' + ')} = ${cost}.`,`Sell side, at the bids (left-hand prices): ${sells.map(([i,,q])=>`${q} × ${it.cards[i].sell}`).join(' + ')} = ${proc}.`,`Every product nets to zero and cash is ${proc} − ${cost} = +${proc-cost}.`],fast:'Scan in this order: the same product on two cards, each bundle against the sum of its parts, bundles of the same product in different sizes, then combinations of bundles.',trap:TRAP[it.kind]||TRAP.sample})}`},
  summary:it=>esc(it.cards.map(c=>nameTxt(c.comp)).join(' · ')),
  scoringNote:'1 point per valid arbitrage, regardless of profit size.'
 });
