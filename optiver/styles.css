@@ -35,7 +35,8 @@ button{font:inherit;color:inherit}
 .stage .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chip{font-size:13px;padding:3px 9px;border-radius:99px;background:var(--sunk);color:var(--mute);white-space:nowrap}
 .stage p{color:var(--mute);font-size:15px}
-.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-content:center}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;align-content:center}
+.keys.k5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .key{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:84px;padding:12px;border-radius:9px;border:1px solid var(--line);background:var(--sunk);cursor:pointer}
 .key:hover{border-color:var(--ink)}
 .key b{font:600 15px "Inter Tight",Inter,sans-serif}
@@ -210,4 +211,4 @@ table.dt th:first-child,table.dt td:first-child{text-align:left}
 .game .lv button.smp{background:var(--ink);color:var(--panel)}
 .game .best{font-size:13px;color:var(--mute)}
 @media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){#topnote{display:none}.keys{grid-template-columns:repeat(2,minmax(0,1fr))}.bar .ttl{display:none}.ivin{grid-template-columns:minmax(0,1fr)}.ivin .to{display:none}.dials{gap:8px}.opt{font-size:18px}.rv summary{grid-template-columns:auto minmax(0,1fr)}.rv summary .pt{display:none}}
+@media(max-width:600px){#topnote{display:none}.keys,.keys.k5{grid-template-columns:repeat(2,minmax(0,1fr))}.bar .ttl{display:none}.ivin{grid-template-columns:minmax(0,1fr)}.ivin .to{display:none}.dials{gap:8px}.opt{font-size:18px}.rv summary{grid-template-columns:auto minmax(0,1fr)}.rv summary .pt{display:none}}

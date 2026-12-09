@@ -12,7 +12,7 @@ JS = r"""
 () => {
  const bad=[]; let n=0;
  const chk=(html,tag)=>{n++; const t=html.replace(/<[^>]+>/g,' '); if(/undefined|NaN|\[object /.test(t)) bad.push(tag+': '+t.match(/.{0,60}(undefined|NaN|\[object ).{0,40}/)[0]); };
- for(const t of TESTS.filter(x=>!x.zap)) for(const vk of ['sample','easy','hard','full']) for(let rep=0;rep<(vk==='sample'?1:6);rep++){
+ for(const t of TESTS.filter(x=>!x.zap)) for(const vk of ['sample','easy','hard','full',...(t.extraVariants||[]).map(x=>x[0])]) for(let rep=0;rep<(vk==='sample'?1:6);rep++){
    const items=t.make(vk);
    items.forEach((it,i)=>{
      const resps=[null];

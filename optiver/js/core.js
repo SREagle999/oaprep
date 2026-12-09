@@ -20,6 +20,7 @@ function drawFrom(pools){/* pools: [[fn,count],...] -> array of items */const ou
 const store={get(k){try{return JSON.parse(localStorage.getItem('optoa:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('optoa:'+k,JSON.stringify(v))}catch(e){}}};
 const TESTS=[];
 const VARIANTS=[['easy','Easier'],['sample','TraderMath sample'],['hard','Harder'],['full','Full mock']];
+const vLabel=(t,vk)=>([...VARIANTS,...(t.extraVariants||[])].find(x=>x[0]===vk)||[0,vk])[1];
 
 /* ---------- app shell ---------- */
 const app=$('#app');
@@ -34,10 +35,10 @@ function bestLine(t,vk){const b=store.get(`best:${t.id}:${vk}`);return b?`Best $
 function home(){
   clearRun();location.hash='';
   app.innerHTML=`<div class="wrap"><section class="hero"><h1>Optiver online assessment, stage by stage</h1>
-  <p>All six stages of the Optiver OA. Each one runs on its own with four sets: an easier warm-up, the TraderMath free sample exactly as published, a harder set, and a full-length mock at real timing. Easier, harder and mock sets are freshly generated every attempt.</p></section>
+  <p>All six stages of the Optiver OA. Each one runs on its own with four sets: an easier warm-up, the TraderMath free sample exactly as published, a harder set, and a full-length mock at real timing. Beat The Odds adds a fifth: games, expected value and variance, modelled on candidate-reported 2026/27 sets. Everything except the samples is freshly generated every attempt.</p></section>
   <div class="stages">${TESTS.map(t=>`<article class="stage"><div><div class="num">Stage ${t.stage} · ${esc(t.skill)}</div><h2 style="margin-top:6px">${esc(t.name)}</h2><p>${t.blurb}</p><div class="meta">${t.chips.map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div></div>
-  <div class="keys">${t.zap?`<button class="key smp" data-t="${t.id}" data-v="games"><b>Pick a game</b><span>9 games · 3 levels each</span><em>${t.gamesBest()}</em></button><button class="key" data-t="${t.id}" data-v="full"><b>Full battery</b><span>4 random games, standard level</span><em>${bestLine(t,'full')}</em></button>`
-   :VARIANTS.map(([vk,lab])=>{const v=t.variants[vk];return `<button class="key ${vk==='sample'?'smp':''}" data-t="${t.id}" data-v="${vk}"><b>${lab}</b><span>${esc(v.short)}</span><em>${bestLine(t,vk)}</em></button>`}).join('')}</div></article>`).join('')}
+  <div class="keys ${(t.extraVariants||[]).length?'k5':''}">${t.zap?`<button class="key smp" data-t="${t.id}" data-v="games"><b>Pick a game</b><span>9 games · 3 levels each</span><em>${t.gamesBest()}</em></button><button class="key" data-t="${t.id}" data-v="full"><b>Full battery</b><span>4 random games, standard level</span><em>${bestLine(t,'full')}</em></button>`
+   :[...VARIANTS,...(t.extraVariants||[])].map(([vk,lab])=>{const v=t.variants[vk];return `<button class="key ${vk==='sample'?'smp':''}" data-t="${t.id}" data-v="${vk}"><b>${lab}</b><span>${esc(v.short)}</span><em>${bestLine(t,vk)}</em></button>`}).join('')}</div></article>`).join('')}
   </div><p class="note" style="padding-bottom:40px">Formats follow Optiver's own stage descriptions, TraderMath's lobby pages and published candidate reports. TraderMath samples were captured on 1 Dec 2026; answers and explanations here are worked independently. Best scores are kept in this browser only.</p></div>`;
   $$('.key').forEach(b=>b.onclick=()=>{const t=TESTS.find(x=>x.id===b.dataset.t);if(b.dataset.v==='games')t.gamesMenu();else brief(t,b.dataset.v)});
   window.scrollTo(0,0);
@@ -47,7 +48,7 @@ function brief(t,vk){
   clearRun();location.hash=t.id;
   const v=t.variants[vk];
   app.innerHTML=`<div class="stagebox brief"><div class="card"><div class="num" style="color:var(--red);font-weight:600;font-size:13px">Stage ${t.stage} · ${esc(t.name)}</div>
-  <h1 style="margin-top:6px">${esc(VARIANTS.find(x=>x[0]===vk)?.[1]||v.label)}</h1><p>${v.desc}</p>
+  <h1 style="margin-top:6px">${esc(vLabel(t,vk))}</h1><p>${v.desc}</p>
   <div class="rules">${v.facts.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>
   ${t.how?`<h3 style="margin-top:8px">How it works</h3><ul class="tips">${t.how.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
   <div class="acts" style="margin-top:24px"><button class="btn pri" id="go">Start ${vk==='sample'?'sample':'test'}</button><button class="btn ghost" id="back">Back to stages</button><span class="sp"></span><span class="note">Press Enter to start</span></div></div></div>`;
@@ -124,7 +125,7 @@ function results(S){
   const sc=t.scoreValue?t.scoreValue(pts,max):pts;
   const isBest=!prev||sc>(prev.sv??prev.score);
   if(isBest)store.set(key,{score:t.fmtScore?t.fmtScore(pts,max):Math.round(pts*100)/100,max,sv:sc,date:Date.now()});
-  app.innerHTML=`<div class="stagebox"><div class="card"><div style="color:var(--red);font-weight:600;font-size:13px">${esc(t.name)} · ${esc(VARIANTS.find(x=>x[0]===vk)?.[1]||vk)}</div>
+  app.innerHTML=`<div class="stagebox"><div class="card"><div style="color:var(--red);font-weight:600;font-size:13px">${esc(t.name)} · ${esc(vLabel(t,vk))}</div>
   <h1 style="margin-top:6px">${t.verdict?t.verdict(pts,max,g):(pts/max>=.8?'Strong run':pts/max>=.5?'Solid, with room to tighten':'Keep drilling this one')}</h1>
   <div class="score"><div class="big">${t.fmtScore?t.fmtScore(pts,max):`${String(Math.round(pts*100)/100).replace('-','−')}<span style="font-size:.4em;color:var(--mute)"> / ${max}</span>`}</div>
   <div class="sub"><div>${right}</div><span>correct</span></div><div class="sub"><div>${wrong}</div><span>wrong</span></div><div class="sub"><div>${skip}</div><span>skipped or unanswered</span></div><div class="sub"><div>${avg.toFixed(1)} s</div><span>average per answered item</span></div></div>

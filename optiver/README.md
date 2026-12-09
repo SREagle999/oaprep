@@ -8,6 +8,7 @@ A browser-based practice tool for the six stages of the Optiver online assessmen
 | TraderMath sample | The TraderMath free preview: same questions, prices and options (captured 1 Dec 2026) |
 | Harder | Multi-step problems and traps, newly generated each attempt |
 | Full mock | Full-length test at real size and timing, newly generated each attempt |
+| Games, EV & variance (Beat The Odds only) | Stopping games, expected products and exponential payouts, re-roll decisions, standard deviations, random walks on lines and polygons, and dice/card/digit counting, modelled on candidate-reported 2026/27 sets; newly generated each attempt |
 
 | Stage | Format | Scoring |
 |---|---|---|
@@ -48,6 +49,7 @@ Pick based on who should be able to open it:
 index.html              page shell, loads styles and scripts in order
 styles.css              all styling (light and dark themes)
 js/core.js              utilities, home screen, exam runner, timers, results, storage
+js/games-ev.js          stage 1 games / EV / variance generators (loaded before beat-the-odds.js)
 js/beat-the-odds.js     stage 1 question generators + TraderMath sample
 js/number-logic.js      stage 2
 js/likelihood-list.js   stage 3 (Markov graphs, forecast charts, tables, dice)

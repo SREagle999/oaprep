@@ -40,6 +40,14 @@ JS = r"""
    const net={}; it.recipe.forEach(([i,s,q])=>{Object.entries(it.cards[i].comp).forEach(([p,n])=>net[p]=(net[p]||0)+(s==='b'?1:-1)*n*q)}); chk(Object.values(net).every(v=>v===0),`ob ${kind} net`);
    chk(O.cash(it.cards,it.recipe)===it.profit&&it.profit>0,`ob ${kind} profit`); chk(it.cards.every(c=>c.sell<c.buy&&c.sell>0),`ob ${kind} prices ${JSON.stringify(it.cards)}`); chk(it.recipe.every(r=>r[2]<=6),`ob ${kind} qty`);}
  O.SAMPLE.forEach((it,i)=>chk(O.cash(it.cards,it.recipe)===it.profit,`ob sample ${i}`));
+ // Games, EV & variance: closest option must be the marked answer
+ (window.BTO_GAMES||[]).forEach((fn,fi)=>{for(let k=0;k<N;k++){let it;try{it=fn()}catch(e){errs.push(`games${fi} throw ${e}`);break}
+   const vals=it.opts.map(o=>parseFloat(String(o).replace(/,/g,'')));
+   chk(it.opts.length===5,`games${fi} opts ${it.opts.length}`); chk(new Set(it.opts).size===5,`games${fi} dup ${it.opts}`);
+   chk(Number.isFinite(it.v),`games${fi} v ${it.v}`);
+   const logm=vals.every(x=>x>0)&&vals[4]/vals[0]>500; const dist=x=>logm?Math.abs(Math.log(x/it.v)):Math.abs(x-it.v);
+   const best=vals.map((x,i)=>[dist(x),i]).sort((a,b)=>a[0]-b[0]);
+   chk(best[0][1]===it.ans,`games${fi} closest ${it.v} opts ${it.opts} ans ${it.opts[it.ans]} :: ${it.q.slice(0,70)}`);}});
  // sample answer checks
  const bs=B.SAMPLE; chk(bs[4].opts[bs[4].ans]==='0.788'&&bs[5].opts[bs[5].ans]==='0.155','bto sample');
  return {errs:[...new Set(errs)].slice(0,40), n:errs.length, kinds, llsample:LL.SAMPLE.map(x=>x.st.map(s=>s.p))};
