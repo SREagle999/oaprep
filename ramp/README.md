@@ -5,6 +5,7 @@ A strategy guide plus two timed mock exams in the CodeSignal Industry Coding Ass
 
 | Path | What it is |
 |---|---|
+| [`resources.md`](resources.md) | **Start here if data structures are new to you.** A crash course (sorting with keys, heaps, bisect, copying) and the 7 ICA patterns, with runnable examples, plus practice links |
 | [`mock1_banking/`](mock1_banking/PROBLEM.md) | Mock 1 (90 min): accounts, top spenders, cashback payments, merge + balance history |
 | [`mock2_file_storage/`](mock2_file_storage/PROBLEM.md) | Mock 2 (60 to 75 min): files, largest-N by prefix, users + capacity, backup / restore |
 
