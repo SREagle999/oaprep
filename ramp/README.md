@@ -118,9 +118,10 @@ Gotchas:
 | When | What |
 |---|---|
 | Now (10 min) | Read this guide. Skim the toolkit in §4. |
-| +10 to +100 min | **Mock 1 (Banking), timed 90 min.** Only reveal one level at a time in `PROBLEM.md`. |
-| +100 to +120 min | Compare your code against `solution.py`. Note every bug you hit, since that's your personal pitfall list. |
-| Optional | Mock 2 (File storage), timed 60 to 90 min. |
+| +10 to +70 min | Read [resources.md](resources.md) Parts 1 to 4 and run its snippets. Skip what you already know. |
+| +70 to +160 min | **Mock 1 (Banking), timed 90 min.** Only reveal one level at a time in `PROBLEM.md`. |
+| +160 to +180 min | Compare your code against `solution.py`. Note every bug you hit, since that's your personal pitfall list. |
+| Optional | Mock 2 (File storage), timed 60 to 75 min. |
 | 30 min before the OA | Re-read §3 and your pitfall list. Stop studying. Eat something. |
 
 ## 7. Day-of logistics
