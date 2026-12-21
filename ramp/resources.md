@@ -58,8 +58,8 @@ assert nums == [5, 3, 8, 1]
 assert nums[0] == 5 and nums[-1] == 1   # first, last
 assert nums[:2] == [5, 3]          # slicing: the first 2 items, perfect for "top n"
 assert nums[:100] == [5, 3, 8, 1]  # slicing past the end is safe: no error
-
-# List comprehension: build a list from a loop in one line, with an optional filter
+o
+# List comprehension: build a list from a lop in one line, with an optional filter
 big = [x * 10 for x in nums if x > 4]
 assert big == [50, 80]
 ```
@@ -82,7 +82,7 @@ assert total == 12
 
 # defaultdict: a missing key starts at a default (0, [], ...) automatically
 spend = defaultdict(int)
-spend["a"] += 50                            # no KeyError, it started at 0
+spend["a"] += 50                           # no KeyError, it started at 0
 groups = defaultdict(list)
 groups["u1"].append("file1")
 assert spend["a"] == 50 and groups["u1"] == ["file1"]
@@ -92,7 +92,7 @@ d = {"a": 1, "b": 2, "c": 3}
 for k in list(d):                           # list(d) = snapshot of the keys
     if d[k] % 2 == 1:
         del d[k]
-assert d == {"b": 2}
+assert d == {"b": 2} 
 ```
 
 ### 2.4 Tuples, and how Python compares them
